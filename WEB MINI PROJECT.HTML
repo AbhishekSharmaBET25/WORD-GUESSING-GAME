@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Word Guessing Game</title>
+<style>
+    body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        background: #f7f7f7;
+        padding: 20px;
+    }
+    .game-container {
+        background: white;
+        padding: 20px;
+        margin: auto;
+        width: 350px;
+        border-radius: 10px;
+        box-shadow: 0 0 10px #ccc;
+    }
+    .word {
+        font-size: 30px;
+        letter-spacing: 10px;
+        margin-bottom: 20px;
+    }
+    .letters button {
+        padding: 10px;
+        margin: 4px;
+        width: 40px;
+        border-radius: 5px;
+        cursor: pointer;
+    }
+    .hint {
+        font-size: 18px;
+        margin-bottom: 20px;
+        color: #444;
+    }
+</style>
+</head>
+
+<body>
+<h2>Word Guessing Game</h2>
+
+<div class="game-container">
+    <p class="hint"></p>
+    <p class="word"></p>
+    <p>Attempts Left: <span id="attempts">6</span></p>
+
+    <div class="letters"></div>
+</div>
+
+<script>
+    const words = [
+        {word: "apple", hint: "A red or green fruit"},
+        {word: "river", hint: "A natural flowing water"},
+        {word: "chair", hint: "You sit on it"},
+        {word: "phone", hint: "Used to call someone"},
+    ];
+
+    let selected = words[Math.floor(Math.random() * words.length)];
+    let hiddenWord = Array(selected.word.length).fill("_");
+    let attempts = 6;
+
+    document.querySelector(".hint").innerText = "Hint: " + selected.hint;
+    document.querySelector(".word").innerText = hiddenWord.join(" ");
+
+    const lettersDiv = document.querySelector(".letters");
+
+    // Generate letter buttons A–Z
+    for (let i = 65; i <= 90; i++) {
+        let btn = document.createElement("button");
+        btn.innerText = String.fromCharCode(i);
+        btn.onclick = () => guessLetter(btn, btn.innerText.toLowerCase());
+        lettersDiv.appendChild(btn);
+    }
+
+    function guessLetter(btn, letter) {
+        btn.disabled = true;
+
+        if (selected.word.includes(letter)) {
+            for (let i = 0; i < selected.word.length; i++) {
+                if (selected.word[i] === letter) {
+                    hiddenWord[i] = letter;
+                }
+            }
+            document.querySelector(".word").innerText = hiddenWord.join(" ");
+
+            // WIN Check
+            if (!hiddenWord.includes("_")) {
+                alert("Congratulations! You guessed the word: " + selected.word);
+                location.reload();
+            }
+
+        } else {
+            attempts--;
+            document.getElementById("attempts").innerText = attempts;
+
+            if (attempts === 0) {
+                alert("Game Over! The word was: " + selected.word);
+                location.reload();
+            }
+        }
+    }
+</script>
+
+</body>
+</html>
